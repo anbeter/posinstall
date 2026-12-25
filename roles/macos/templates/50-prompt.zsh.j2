@@ -1,0 +1,16 @@
+# Arquivo gerado pelo Ansible. NÃO EDITE.
+
+__serpro_prompt() {
+    local env="${SERPRO_ENV:-LOCAL}" cor
+    case "$env" in
+        PROD) cor="%B%F{red}" ;;
+        HMLG) cor="%B%F{green}" ;;
+        DEV)  cor="%B%F{yellow}" ;;
+        GAIA) cor="%B%F{blue}" ;;
+        *)    env="LOCAL"; cor="%F{8}" ;;
+    esac
+    PROMPT="${cor}[${env}]%f%b %n@%m:%~%# "
+}
+
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd __serpro_prompt

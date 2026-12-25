@@ -1,0 +1,8 @@
+# Arquivo gerado pelo Ansible. NÃO EDITE.
+# O zsh-syntax-highlighting precisa ser o último.
+
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+    plugin_file="${HOMEBREW_PREFIX:-/opt/homebrew}/share/$plugin/$plugin.zsh"
+    [[ -r "$plugin_file" ]] && source "$plugin_file"
+done
+unset plugin plugin_file

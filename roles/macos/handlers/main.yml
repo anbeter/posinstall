@@ -1,0 +1,5 @@
+---
+# Logo após reiniciar, o Dock ainda regrava a lista de ícones; a pausa evita ler dados antigos
+- name: Reiniciar Dock
+  ansible.builtin.shell:
+    cmd: killall Dock; sleep 5

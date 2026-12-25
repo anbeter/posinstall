@@ -1,0 +1,15 @@
+# Arquivo gerado pelo Ansible. NÃO EDITE.
+
+for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x "$brew_bin" ]]; then
+        eval "$("$brew_bin" shellenv)"
+        [[ -d "$HOMEBREW_PREFIX/opt/postgresql@18/bin" ]] && path=("$HOMEBREW_PREFIX/opt/postgresql@18/bin" $path)
+        break
+    fi
+done
+unset brew_bin
+
+[[ -d /dados/edivano/scripts ]] && path+=(/dados/edivano/scripts)
+typeset -U path
+
+autoload -Uz compinit && compinit

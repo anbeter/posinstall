@@ -1,0 +1,90 @@
+---
+- name: Definir HOME do usuário
+  ansible.builtin.set_fact:
+    macos_home: "{{ lookup('ansible.builtin.env', 'HOME') }}"
+  tags: always
+
+- name: Configurar Git
+  community.general.git_config:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    scope: global
+  loop: "{{ macos_git | combine(git_extra_config, macos_git_mac) | dict2items }}"
+  vars:
+    macos_git:
+      user.name: "{{ git_user_name }}"
+      user.email: "{{ git_user_email }}"
+      core.editor: "{{ git_editor }}"
+      init.defaultBranch: "{{ git_default_branch }}"
+    # No Linux é "store", que grava senhas em texto puro; aqui usa as Chaves do macOS
+    macos_git_mac:
+      credential.helper: osxkeychain
+  tags: git
+
+- name: Configurar aliases Git
+  community.general.git_config:
+    name: "alias.{{ item.key }}"
+    value: "{{ item.value }}"
+    scope: global
+  loop: "{{ git_aliases | dict2items }}"
+  tags: git
+
+- name: Criar diretório ~/.zshrc.d
+  ansible.builtin.file:
+    path: "{{ macos_home }}/.zshrc.d"
+    state: directory
+    mode: "0755"
+  tags: shell
+
+- name: Criar arquivos do zsh
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ macos_home }}/.zshrc.d/{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - { src: 00-ambiente.zsh.j2, dest: 00-ambiente.zsh }
+    - { src: ../../shell/templates/10-aliases.sh.j2, dest: 10-aliases.zsh }
+    - { src: ../../shell/templates/20-kubectl.sh.j2, dest: 20-kubectl.zsh }
+    - { src: ../../shell/templates/30-aws.sh.j2, dest: 30-aws.zsh }
+    - { src: ../../shell/templates/40-serpro.sh.j2, dest: 40-serpro.zsh }
+    - { src: 50-prompt.zsh.j2, dest: 50-prompt.zsh }
+    - { src: 90-plugins.zsh.j2, dest: 90-plugins.zsh }
+  tags: shell
+
+- name: Garantir carregamento do ~/.zshrc.d
+  ansible.builtin.blockinfile:
+    path: "{{ macos_home }}/.zshrc"
+    marker: "# {mark} ANSIBLE ZSHRC.D"
+    block: |
+      for file in ~/.zshrc.d/*.zsh(N); do
+          source "$file"
+      done
+      unset file
+    create: true
+    backup: true
+    mode: "0644"
+  tags: shell
+
+- name: Listar ícones do Dock
+  ansible.builtin.command:
+    cmd: dockutil --list
+  register: macos_dock
+  changed_when: false
+  check_mode: false
+  tags: dock
+
+- name: Remover ícones do Dock
+  ansible.builtin.command:
+    argv: [dockutil, --remove, "{{ item }}", --no-restart]
+  loop: "{{ macos_dock_remover }}"
+  when: ('file://' ~ (item | urlencode) ~ '/\tpersistentApps\t') in macos_dock.stdout
+  notify: Reiniciar Dock
+  tags: dock
+
+- name: Adicionar ícones ao Dock
+  ansible.builtin.command:
+    argv: [dockutil, --add, "{{ item }}", --no-restart]
+  loop: "{{ macos_dock_adicionar }}"
+  when: ('file://' ~ (item | urlencode) ~ '/\tpersistentApps\t') not in macos_dock.stdout
+  notify: Reiniciar Dock
+  tags: dock

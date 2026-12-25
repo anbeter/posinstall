@@ -42,3 +42,15 @@ Ou apenas uma categoria:
 ```bash
 ansible-playbook playbooks/site.yml --tags docker
 ```
+
+## macOS
+
+Os programas ficam no `Brewfile` e as configurações (git, zsh, aliases) em `playbooks/macos.yml`.
+Não use o `playbooks/site.yml` no Mac: ele é só para Linux.
+
+```bash
+./instalar-mac.sh            # tudo
+./instalar-mac.sh apps       # só os programas
+./instalar-mac.sh config     # só as configurações
+./instalar-mac.sh verificar  # mostra o que falta, sem mudar nada
+```

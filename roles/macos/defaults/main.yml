@@ -1,0 +1,14 @@
+---
+# Ícones do Dock, pelo caminho do app. Para ver os que estão lá: dockutil --list
+macos_dock_remover:
+  - /System/Applications/Music.app
+  - /System/Applications/TV.app
+  - /System/Applications/Games.app
+  - /System/Applications/Photos.app
+  - /Applications/Keynote Creator Studio.app
+  - /System/Applications/Utilities/Terminal.app
+
+macos_dock_adicionar:
+  - /Applications/Spotify.app
+  - /Applications/Visual Studio Code.app
+  - /Applications/iTerm.app
